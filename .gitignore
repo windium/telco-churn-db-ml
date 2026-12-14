@@ -4,3 +4,5 @@ __pycache__/
 .DS_Store
 *.local.md
 docs/video/*.mp4
+docs/video/voice_samples/
+docs/video/my_voice/
