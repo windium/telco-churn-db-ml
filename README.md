@@ -40,7 +40,7 @@ After the first import, no CSV file is used. The model reads directly from the d
 Requirements: Docker with Docker Compose (Docker Desktop on Windows/macOS works too).
 
 ```bash
-git clone <this repository>
+git clone https://github.com/windium/telco-churn-db-ml.git
 cd telco-churn-db-ml
 cp .env.example .env            # optional
 docker compose up -d --build    # creates DB, imports data, trains models, starts dashboard

@@ -7,7 +7,7 @@ Dear Professor,
 Please find my CMP307 project deliverables below. The report (230408041_Selim_Yazicioglu.pdf) has also been uploaded to BirDeHa under "Project_Delivery_Report".
 
 - **Project:** Predicting Customer Churn with PostgreSQL and Machine Learning
-- **GitHub repository:** <GITHUB_URL>
+- **GitHub repository:** <https://github.com/windium/telco-churn-db-ml>
 - **Medium article:** <MEDIUM_URL>
 - **Demo video:** <DEMO_VIDEO_URL>
 - **Architecture diagram:** attached (architecture.png / architecture.svg). The ER diagram is attached too (er_diagram.png).

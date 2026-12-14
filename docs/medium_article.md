@@ -1,6 +1,6 @@
 # Your Database Should Be Your Model's Input and Output: Predicting Customer Churn with PostgreSQL and Machine Learning
 
-*A CMP307 Database Management Systems project at Biruni University. Code: [GitHub](GITHUB_URL) · Demo: [video](DEMO_VIDEO_URL)*
+*A CMP307 Database Management Systems project at Biruni University. Code: [GitHub](https://github.com/windium/telco-churn-db-ml) · Demo: [video](DEMO_VIDEO_URL)*
 
 <!-- Medium tips: paste this text into a new story. Upload the images from docs/img/ where the
      [IMAGE: ...] markers are. Turn code blocks into Medium code blocks (``` on a new line). -->
@@ -135,7 +135,7 @@ I stored the same 7,043 customers in three ways and read each one 20 times:
 ## How to run it
 
 ```bash
-git clone GITHUB_URL
+git clone https://github.com/windium/telco-churn-db-ml
 cd telco-churn-db-ml
 docker compose up -d --build     # DB + import + training + dashboard
 # open http://localhost:8080
