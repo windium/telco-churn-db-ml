@@ -2,6 +2,8 @@
 
 CMP307 Database Management Systems: project "Database and Machine Learning Integration".
 
+Article on Medium: [Your Database Should Be Your Model's Input and Output](https://medium.com/@230408041/your-database-should-be-your-models-input-and-output-81584568c276) · Report: [PDF](docs/report/230408041_Selim_Yazicioglu.pdf)
+
 The project predicts which telecom customers will leave (churn), using a **two-way data flow** between PostgreSQL and a machine learning model:
 
 ```

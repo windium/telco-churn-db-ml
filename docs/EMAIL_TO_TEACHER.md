@@ -8,7 +8,7 @@ Please find my CMP307 project deliverables below. The report (230408041_Selim_Ya
 
 - **Project:** Predicting Customer Churn with PostgreSQL and Machine Learning
 - **GitHub repository:** <https://github.com/windium/telco-churn-db-ml>
-- **Medium article:** <MEDIUM_URL>
+- **Medium article:** https://medium.com/@230408041/your-database-should-be-your-models-input-and-output-81584568c276
 - **Demo video:** <DEMO_VIDEO_URL>
 - **Architecture diagram:** attached (architecture.png / architecture.svg). The ER diagram is attached too (er_diagram.png).
 
