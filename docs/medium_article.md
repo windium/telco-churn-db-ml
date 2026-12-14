@@ -1,9 +1,6 @@
 # Your Database Should Be Your Model's Input and Output: Predicting Customer Churn with PostgreSQL and Machine Learning
 
-*A CMP307 Database Management Systems project at Biruni University. Code: [GitHub](https://github.com/windium/telco-churn-db-ml) · Demo: [video](DEMO_VIDEO_URL)*
-
-<!-- Medium tips: paste this text into a new story. Upload the images from docs/img/ where the
-     [IMAGE: ...] markers are. Turn code blocks into Medium code blocks (``` on a new line). -->
+*A CMP307 Database Management Systems project at Biruni University. Code: [GitHub](https://github.com/windium/telco-churn-db-ml)*
 
 Most machine learning tutorials start with `pd.read_csv("data.csv")` and end with `print(accuracy)`. The data leaves the database, and the result never comes back. In a real company that is a problem: the predictions can't be queried, can't be joined with customer data, and can't trigger any action.
 
@@ -26,7 +23,7 @@ I used the public **Telco Customer Churn** dataset (IBM sample data, also on Kag
 
 ## Step 1: From a flat CSV to a 3NF design
 
-The Kaggle file is one wide table with the key `customerID`. Strictly speaking it is already in 1NF (one value per cell) and 2NF (single-column key). But it is a poor design for a database:
+The CSV file is one wide table with the key `customerID`. Strictly speaking it is already in 1NF (one value per cell) and 2NF (single-column key). But it is a poor design for a database:
 
 - **8 yes/no service columns** (phone, multiple lines, online security, backup, device protection, tech support, streaming TV, streaming movies) store the same kind of fact side by side. A new service needs `ALTER TABLE`, and values like "No internet service" repeat what another column already says. → They became rows in `customer_services` (one row per service a customer actually has: 23,685 rows), an M:N relationship with `services`.
 - **Contract, payment method and internet type** are text repeated on every row, and I wanted facts *about* them (contract length, is the payment automatic?). Putting those in the customer row would create transitive dependencies and break 3NF. → Lookup tables, referenced by foreign keys.
@@ -118,13 +115,13 @@ A small Flask dashboard reads everything back from the database views: metrics, 
 
 ## Does the data structure matter? An experiment
 
-I stored the same 7,043 customers in three ways and read each one 20 times:
+I stored the same 7,043 customers in three ways and read each one 20 times (average shown):
 
 | Design | Server time | Query + transfer + DataFrame |
 |---|---|---|
 | 3NF tables + JOIN/GROUP BY view | 59.5 ms | 81.6 ms |
 | Flat table (materialized view) | 0.8 ms | 39.9 ms |
-| One JSONB document per customer | 1.0 ms | 183.0 ms |
+| One JSONB document per customer | 0.95 ms | 183.0 ms |
 
 - The **normalized** design pays for its joins at query time. Still, 60 ms is nothing next to about 1 s of Random Forest training, and in exchange every fact is stored exactly once.
 - The **document** design is fast in the database but the slowest overall, because every JSON document has to be parsed in Python. Repeating the field names in every document also makes it the largest.
