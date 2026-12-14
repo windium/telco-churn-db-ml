@@ -163,15 +163,15 @@ def architecture():
          "<polygon points='0 0, 10 4, 0 8' fill='context-stroke'/></marker></defs>",
          "<rect width='100%' height='100%' fill='#fff'/>",
          f"<text x='20' y='34' {FONT} font-size='20' font-weight='bold'>System Architecture - Database &amp; ML Integration</text>",
-         f"<text x='20' y='56' {FONT} font-size='13' fill='#667085'>Single machine deployment: one Proxmox host -> one LXC container -> three Docker containers on one Docker network</text>"]
+         f"<text x='20' y='56' {FONT} font-size='13' fill='#667085'>Single machine deployment: one Docker host runs three containers on one private Docker network</text>"]
 
     # client
-    p.append(box(20, 360, 200, 150, "Client (laptop)", ["Web browser", "http://localhost:8080", "", "SSH tunnel to the server"], fill="#f2f4f7", stroke="#475467"))
-    # proxmox host
+    p.append(box(20, 360, 200, 150, "Client", ["Web browser", "http://localhost:8080", "", "port 8080 published by Docker"], fill="#f2f4f7", stroke="#475467"))
+    # docker host
     p.append(f"<rect x='260' y='80' width='1220' height='800' rx='14' fill='#f9fafb' stroke='#98a2b3' stroke-width='2' stroke-dasharray='8,5'/>")
-    p.append(f"<text x='280' y='106' {FONT} font-size='14' font-weight='bold' fill='#475467'>Proxmox VE 9.2 host - bridge vmbr0 10.10.0.0/24 with NAT</text>")
+    p.append(f"<text x='280' y='106' {FONT} font-size='14' font-weight='bold' fill='#475467'>Docker host - Linux server (Debian 12)</text>")
     p.append(f"<rect x='300' y='125' width='1160' height='735' rx='12' fill='#f4f8ff' stroke='#1f5fbf' stroke-width='2'/>")
-    p.append(f"<text x='320' y='150' {FONT} font-size='14' font-weight='bold' fill='#1f3b73'>LXC container 132 'dbms-project' - Debian 12 - 10.10.0.132 - Docker Engine 29 + Compose</text>")
+    p.append(f"<text x='320' y='150' {FONT} font-size='14' font-weight='bold' fill='#1f3b73'>Docker Engine 29 + Docker Compose</text>")
     p.append(f"<rect x='330' y='165' width='1110' height='675' rx='10' fill='#fff' stroke='#7a9cd6' stroke-width='1.5' stroke-dasharray='5,4'/>")
     p.append(f"<text x='345' y='186' {FONT} font-size='12.5' fill='#1f5fbf' font-weight='bold'>docker compose project 'telco-churn' (network: telco-churn_default)</text>")
 
@@ -203,8 +203,6 @@ def architecture():
     p.append(arrow(843, 460, 742, 620, "SELECT views", color="#c11574", lx=745, ly=545))
     p.append(arrow(220, 450, 358, 650, "HTTP", color="#475467", lx=250, ly=575))
     p.append(arrow(358, 680, 222, 480, "", color="#475467"))
-    p.append(f"<text x='20' y='560' {FONT} font-size='11.5' fill='#475467'>ssh -L 8080:10.10.0.132:8080</text>")
-    p.append(f"<text x='20' y='578' {FONT} font-size='11.5' fill='#475467'>user@&lt;proxmox-host&gt;</text>")
     p.append("</svg>")
     (OUT / "architecture.svg").write_text("\n".join(p))
 

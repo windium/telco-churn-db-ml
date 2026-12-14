@@ -71,7 +71,7 @@ Same data, three storage designs:
 The index made the top-50 query about 34× faster. Accuracy is the same for all designs because the data is the same; only the speed changes.
 
 **Single machine or distributed?**
-Single machine: one Proxmox LXC container running 3 Docker containers (db, ml, web). Not distributed. To scale: read replicas, partitioning `churn_predictions` by run_id, a materialized feature view, and more stateless web/ml containers.
+Single machine: one Docker host running 3 containers (db, ml, web). Not distributed. To scale: read replicas, partitioning `churn_predictions` by run_id, a materialized feature view, and more stateless web/ml containers.
 
 **Weaknesses?**
 - Static snapshot (no time data).
@@ -95,17 +95,14 @@ Single machine: one Proxmox LXC container running 3 Docker containers (db, ml, w
    ```
 6. `docker compose run --rm ml`: retrain live. Run ids 4–6 appear and the newest best run becomes active.
 
-## 4. If the server was restarted
+## 4. If the containers were stopped
 
-On the Proxmox host shell (web UI → node → Shell):
+In the project folder:
 ```bash
-pct start 132                      # the project container does not start on boot by itself
-pct enter 132
-cd /opt/telco-churn-db-ml
 docker compose up -d               # db and web come back; data is kept in the pgdata volume
 docker compose ps
 ```
-Then open the SSH tunnel again: `ssh -L 8080:10.10.0.132:8080 root@<proxmox-host>` and go to http://localhost:8080.
+Then go to http://localhost:8080. Server access details are in `SERVER_NOTES.local.md` (only on your computer, not in the repo).
 
 ## 5. Files to know
 

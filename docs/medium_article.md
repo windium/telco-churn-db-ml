@@ -9,7 +9,7 @@ Most machine learning tutorials start with `pd.read_csv("data.csv")` and end wit
 
 In this project I built the opposite: a **two-way data flow** where PostgreSQL feeds the model, and the model writes its results back into PostgreSQL. There, stored procedures, triggers and a dashboard turn them into decisions. The use case is **customer churn**: predicting which telecom customers are about to cancel their contract.
 
-[IMAGE: architecture.png, "System architecture: one Proxmox container, three Docker containers"]
+[IMAGE: architecture.png, "System architecture: one Docker host, three containers"]
 
 ## The problem
 
@@ -141,7 +141,7 @@ docker compose up -d --build     # DB + import + training + dashboard
 # open http://localhost:8080
 ```
 
-I deployed it in a Debian 12 LXC container on Proxmox VE with Docker. It works the same on any machine with Docker Desktop.
+I ran it with Docker on a Debian 12 Linux server. It works the same on any machine with Docker or Docker Desktop.
 
 ## What I would improve
 

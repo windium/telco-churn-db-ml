@@ -49,7 +49,7 @@ docker compose logs -f ml       # training + benchmark output
 
 Open **http://localhost:8080**.
 
-If it runs on a remote server, use an SSH tunnel: `ssh -L 8080:<server-ip>:8080 user@<host>`.
+If Docker runs on another machine, open `http://<that-machine>:8080` instead.
 
 Useful commands:
 

@@ -5,7 +5,7 @@
 <title>Database and Machine Learning Integration - Telco Customer Churn</title>
 <style>
   @page { size: A4; margin: 20mm 18mm 20mm 18mm; }
-  body { font-family: "Times New Roman", Times, serif; font-size: 11.5pt; line-height: 1.45; color: #111; }
+  body { font-family: "Times New Roman", Times, serif; font-size: 11.2pt; line-height: 1.42; color: #111; }
   h1, h2, h3 { font-family: Helvetica, Arial, sans-serif; color: #13233f; }
   h1 { font-size: 20pt; margin: 0 0 6pt; }
   h2 { font-size: 15pt; margin: 18pt 0 6pt; border-bottom: 1.5px solid #13233f; padding-bottom: 3pt; page-break-after: avoid; }
@@ -15,11 +15,15 @@
   th, td { border: 1px solid #999; padding: 3pt 6pt; text-align: left; vertical-align: top; }
   th { background: #e9eef6; font-family: Helvetica, Arial, sans-serif; font-size: 9.5pt; }
   code, pre { font-family: Menlo, Consolas, monospace; font-size: 8.8pt; }
+  pre { font-size: 8.2pt; }
   pre { background: #f5f6f8; border: 1px solid #ddd; padding: 6pt 8pt; white-space: pre-wrap; page-break-inside: avoid; margin: 4pt 0 9pt; }
   figure { margin: 8pt 0 12pt; text-align: center; page-break-inside: avoid; }
   figure img { max-width: 100%; border: 1px solid #ccc; }
   figcaption { font-size: 9.5pt; color: #444; margin-top: 3pt; }
   .page-break { page-break-before: always; }
+  @page { @bottom-center { content: counter(page); font-family: Helvetica, Arial, sans-serif; font-size: 9pt; color: #666; } }
+  @page :first { @bottom-center { content: none; } }
+  .left { text-align: left; }
   .cover { height: 245mm; display: flex; flex-direction: column; justify-content: center; text-align: center; }
   .cover .uni { font-family: Helvetica, Arial, sans-serif; font-size: 13pt; letter-spacing: .05em; color: #333; }
   .cover h1 { font-size: 24pt; margin: 34pt 0 10pt; }
@@ -58,9 +62,9 @@
 <h2>Abstract</h2>
 <div class="abstract">
 <p><b>Objective.</b> This project shows how a relational database can work as the single source of truth for both the <i>input</i> and the <i>output</i> of a machine learning model. The application predicts which customers of a telecom company are likely to leave (customer churn) and suggests a retention action for each customer at risk.</p>
-<p><b>Database system.</b> PostgreSQL 16.4 runs in a Docker container on a Proxmox LXC container. The public Telco Customer Churn dataset (7,043 customers, 21 columns) was imported once from CSV into a staging table and then distributed by a stored procedure into seven core tables designed in Third Normal Form (3NF). Primary keys, foreign keys, CHECK constraints and B-tree indexes protect and speed up the data.</p>
+<p><b>Database system.</b> PostgreSQL 16.4 runs in a Docker container, next to the ML job and the web dashboard, all started with Docker Compose on a Linux server. The public Telco Customer Churn dataset [8] (7,043 customers, 21 columns) was imported once from CSV into a staging table and then distributed by a stored procedure into seven core tables designed in Third Normal Form (3NF). Primary keys, foreign keys, CHECK constraints and B-tree indexes protect and speed up the data.</p>
 <p><b>Mechanism examined.</b> A Python job reads the features with one SQL query from the view <code>v_customer_features</code>, which rebuilds one row per customer with JOIN and GROUP BY. Three algorithms are trained and tested: Logistic Regression, Random Forest and k-Nearest Neighbors. The results go back into the database through stored procedures (<code>sp_register_model_run</code>, <code>sp_save_prediction</code>). A trigger automatically sets each prediction's risk level, and a second procedure (<code>sp_create_retention_campaign</code>) turns the predictions into decisions. A Flask dashboard displays everything by querying the database again. No CSV file is used after the initial import.</p>
-<p><b>Key findings.</b> Random Forest gave the best F1-score: accuracy 75.9%, precision 53.2%, recall 76.7%, F1 62.9% and ROC-AUC 0.846 on a held-out test set of 1,409 customers. Contract type and tenure were the strongest predictors. 7,043 × 3 predictions were written back, and 476 active high-risk customers received a retention action. A data-structure experiment showed that the normalized design costs about 59.5 ms per full feature extraction, against 0.8 ms for a pre-joined (materialized) table. A JSONB document design was the slowest end-to-end (183 ms) because every document must be parsed. A composite index made the dashboard's "top high-risk customers" query about 34 times faster (1.48 ms → 0.044 ms). The storage design changed the processing time but not the model accuracy, because every design held exactly the same data.</p>
+<p><b>Key findings.</b> Random Forest gave the best F1-score: accuracy 75.9%, precision 53.2%, recall 76.7%, F1 62.9% and ROC-AUC 0.846 on a held-out test set of 1,409 customers. Contract type and tenure were the strongest predictors. 21,129 predictions (7,043 customers × 3 models) were written back, and 476 active high-risk customers received a retention action. A data-structure experiment showed that the normalized design costs about 59.5 ms per full feature extraction, against 0.8 ms for a pre-joined (materialized) table. A JSONB document design was the slowest end-to-end (183 ms) because every document must be parsed. A composite index made the dashboard's "top high-risk customers" query about 34 times faster (1.48 ms → 0.044 ms). The storage design changed the processing time but not the model accuracy, because every design held exactly the same data.</p>
 </div>
 <p class="kw"><b>Keywords:</b> PostgreSQL, normalization, stored procedures, triggers, machine learning, churn prediction, Random Forest, Docker</p>
 
@@ -76,7 +80,7 @@
 <section class="page-break">
 <h2>1. Introduction</h2>
 <h3>1.1 The problem</h3>
-<p>In subscription businesses such as telecom, a customer who cancels the contract ("churns") takes all future revenue away. Keeping an existing customer is usually much cheaper than winning a new one, and even a small increase in retention has a large effect on profit [15]. A company therefore wants to know, <i>before</i> it happens, which customers are likely to leave, so that it can contact them with a targeted offer. Churn prediction is a classic supervised classification problem in telecommunications [14].</p>
+<p>In subscription businesses such as telecom, a customer who cancels the contract ("churns") takes all future revenue away. Keeping an existing customer is usually much cheaper than winning a new one, and even a small increase in retention has a large effect on profit [14]. A company therefore wants to know, <i>before</i> it happens, which customers are likely to leave, so that it can contact them with a targeted offer. Churn prediction is a classic supervised classification problem in telecommunications [13].</p>
 <p>In many student projects and even in industry, the data is exported from the database to a CSV file, a model is trained in a notebook, and the result is only printed on the screen. This breaks the connection between the data and the decision: the predictions are not stored, cannot be queried, and cannot be joined with the customer data. This project builds the opposite: a <b>two-way data flow</b> in which the database feeds the model and the model writes its output back into the database, where it is used by procedures, triggers, views and an application.</p>
 
 <h3>1.2 Technical question</h3>
@@ -98,7 +102,7 @@
 
 <h3>1.4 Theoretical background</h3>
 <p><b>Relational model and ER modeling.</b> In the relational model data is stored in relations (tables) of tuples (rows) with attributes (columns) [1]. The Entity–Relationship model describes the real world as entities, attributes and relationships, with cardinalities (1:1, 1:N, M:N) and participation constraints [2]. Chen notation (used in Lab 4) draws entities as rectangles, relationships as diamonds and attributes as ellipses.</p>
-<p><b>Normalization.</b> Normalization removes redundancy and the update, insert and delete anomalies it causes [13]. A table is in 1NF when every cell holds one value and there is a primary key. It is in 2NF when, in addition, every non-key attribute depends on the whole key (no partial dependency). It is in 3NF when, in addition, no non-key attribute depends on another non-key attribute (no transitive dependency).</p>
+<p><b>Normalization.</b> Normalization removes redundancy and the update, insert and delete anomalies it causes [12]. A table is in 1NF when every cell holds one value and there is a primary key. It is in 2NF when, in addition, every non-key attribute depends on the whole key (no partial dependency). It is in 3NF when, in addition, no non-key attribute depends on another non-key attribute (no transitive dependency).</p>
 <p><b>Stored procedures and triggers.</b> A stored procedure is a named group of SQL statements saved in the database and started with <code>CALL</code>. A function returns a value and can be used inside a query. A trigger is a function that the database runs automatically before or after an INSERT, UPDATE or DELETE on a table [5].</p>
 <p><b>Supervised classification.</b> The model learns a function from customer features to a label (churned = yes/no) using examples with known labels. To estimate how it behaves on new customers, part of the data (the test set) is hidden during training. Logistic Regression is a linear model that outputs a probability. Random Forest is an ensemble of decision trees trained on random samples of rows and features, whose votes are averaged [7]. k-Nearest Neighbors predicts from the k most similar training customers. The scikit-learn library provides all three [6].</p>
 <p><b>Metrics.</b> With TP, FP, TN, FN taken from the confusion matrix: <i>accuracy</i> = (TP+TN)/all, <i>precision</i> = TP/(TP+FP) (how many of the customers we flag really leave), <i>recall</i> = TP/(TP+FN) (how many of the leaving customers we catch), and <i>F1</i> = the harmonic mean of precision and recall. ROC-AUC measures how well the probabilities rank churners above non-churners, independent of the 0.5 threshold. Only 26.5% of the customers churned, so accuracy alone is misleading: a model that always says "stays" would already reach 73.5% accuracy. For this reason <b>F1 is used to choose the best model</b>.</p>
@@ -114,12 +118,12 @@
 <h3>2.1 Components</h3>
 <table>
   <tr><th>Component</th><th>Technology</th><th>Role</th></tr>
-  <tr><td>Host</td><td>Proxmox VE 9.2</td><td>Virtualization server. The project runs in its own LXC container (ID 132, Debian 12, 2 vCPU, 2 GB RAM, 16 GB disk) on the private bridge <code>vmbr0</code> (10.10.0.0/24, NAT to the internet).</td></tr>
-  <tr><td>Container runtime</td><td>Docker Engine 29 + Docker Compose</td><td>Runs the three application containers from one <code>docker-compose.yml</code> file on a private Docker network.</td></tr>
+  <tr><td>Docker host</td><td>Linux server (Debian 12)</td><td>One machine with 2 vCPU, 2 GB RAM and 16 GB disk that runs Docker. Nothing is installed on it except Docker; the database, Python and all libraries live inside the containers.</td></tr>
+  <tr><td>Container runtime</td><td>Docker Engine 29 + Docker Compose</td><td>Runs the three application containers from one <code>docker-compose.yml</code> file on a private Docker network. Containers package each service with its exact dependencies, so the system runs the same on every machine [10].</td></tr>
   <tr><td><code>db</code></td><td>PostgreSQL 16.4 (official image)</td><td>Stores the raw import, the 3NF tables, views, procedures, triggers and all model outputs. Data lives in the named volume <code>pgdata</code>; the container restarts automatically (<code>restart: unless-stopped</code>). Init scripts in <code>db/init</code> build everything automatically on the first start.</td></tr>
   <tr><td><code>ml</code></td><td>Python 3.12, scikit-learn 1.5, pandas 2.2, psycopg 3.2</td><td>Batch job: reads features with SQL, preprocesses, trains and tests three models, writes metrics and predictions back with <code>CALL</code>, starts the retention campaign, then runs the data-structure benchmark and exits.</td></tr>
   <tr><td><code>web</code></td><td>Flask 3.0 + gunicorn</td><td>Dashboard and JSON API. Every number shown comes from a SQL query on views and tables. One button calls a stored procedure.</td></tr>
-  <tr><td>Client</td><td>Web browser</td><td>Opens the dashboard through an SSH tunnel to the server.</td></tr>
+  <tr><td>Client</td><td>Web browser</td><td>Opens the dashboard at <code>http://&lt;docker-host&gt;:8080</code>.</td></tr>
 </table>
 <p>There is no separate cache layer or message queue: the dataset is small and PostgreSQL's own shared buffers act as the cache. The materialized view <code>mv_customer_features_flat</code> can be seen as a pre-computed cache of the feature query (see Section 4.6).</p>
 
@@ -136,8 +140,8 @@
 <h3>2.3 Protocols and deployment</h3>
 <ul>
   <li><b>ml/web → db:</b> the PostgreSQL frontend/backend wire protocol over TCP port 5432 inside the Docker network, using the psycopg 3 driver [11]. The host name <code>db</code> is resolved by Docker's internal DNS.</li>
-  <li><b>Browser → web:</b> HTTP on port 8080. The server is not published to the internet. The user connects with an SSH tunnel: <code>ssh -L 8080:10.10.0.132:8080 root@&lt;proxmox-host&gt;</code>.</li>
-  <li><b>Deployment type:</b> <b>single-machine</b>. All containers run on one LXC container on one physical host. The system is <i>not</i> distributed: there is one database instance and no replication or sharding. Section 6 discusses how it could be scaled.</li>
+  <li><b>Browser → web:</b> HTTP on port 8080, published by Docker from the <code>web</code> container to the host (<code>ports: "8080:8080"</code>). The database port is only needed for pgAdmin or <code>psql</code>; the containers talk to each other over the internal Docker network.</li>
+  <li><b>Deployment type:</b> <b>single-machine</b>. All containers run on one Docker host. The system is <i>not</i> distributed: there is one database instance and no replication or sharding. Section 6 discusses how it could be scaled.</li>
 </ul>
 </section>
 
@@ -145,7 +149,7 @@
 <section class="page-break">
 <h2>3. Database Design</h2>
 <h3>3.1 From one flat file to a 3NF design</h3>
-<p>The original dataset is one flat table with 21 columns and the primary key <i>customerID</i>. Checked with the definitions used in Labs 8 and 9, the flat table is already in <b>1NF</b> (every cell holds one value and there is a primary key) and in <b>2NF</b> (the key is a single attribute, so a partial dependency is impossible). Its 21 columns contain no strict functional dependency between two non-key attributes either. The flat table is therefore not "wrong" by the normal forms, but it is a poor design for a database that will grow and be queried. Three design problems were found, and each was solved so that every table of the final schema stays in 3NF:</p>
+<p>The original dataset [8] is one flat table with 21 columns and the primary key <i>customerID</i>. Checked with the definitions used in Labs 8 and 9, the flat table is already in <b>1NF</b> (every cell holds one value and there is a primary key) and in <b>2NF</b> (the key is a single attribute, so a partial dependency is impossible). Its 21 columns contain no strict functional dependency between two non-key attributes either. The flat table is therefore not "wrong" by the normal forms, but it is a poor design for a database that will grow and be queried. Three design problems were found, and each was solved so that every table of the final schema stays in 3NF:</p>
 <table>
   <tr><th>Design problem in the flat table</th><th>Why it matters</th><th>Decision</th></tr>
   <tr><td>Eight yes/no columns (<i>PhoneService, MultipleLines, OnlineSecurity, OnlineBackup, DeviceProtection, TechSupport, StreamingTV, StreamingMovies</i>) store the same kind of fact ("customer has service X") side by side, a repeating group spread over columns.</td><td>A new service needs <code>ALTER TABLE</code>. Counting services needs 8 CASE expressions. The values "No internet service" / "No phone service" repeat what InternetService / PhoneService already say, so the two can contradict each other (redundancy).</td><td>The ER model has an M:N relationship SUBSCRIBES. Table <b>SERVICES</b> lists each service once (with <i>needs_internet</i>). <b>CUSTOMER_SERVICES</b> stores one row per service a customer actually has (23,685 rows). Its key is (customer_id, service_id) and it has no other columns, so it is trivially in 2NF and 3NF.</td></tr>
@@ -153,7 +157,7 @@
   <tr><td>Demographic data and contract/billing data are mixed in one row.</td><td>They describe different things and change for different reasons.</td><td>Separate tables <b>CUSTOMERS</b> and <b>ACCOUNTS</b> with a 1:1 relationship.</td></tr>
 </table>
 <p>In the final schema every non-key attribute depends on the key, the whole key and nothing but the key, so all seven core tables are in 3NF.</p>
-<p>The demographic data (CUSTOMERS) and the contract/billing data (ACCOUNTS) are separated into two tables with a 1:1 relationship, because they describe different things and change for different reasons. ACCOUNTS is modeled as a weak entity: an account has no meaning without its customer, and its primary key is the customer's key.</p>
+<p>In the ER model ACCOUNTS is a weak entity: an account has no meaning without its customer, and its primary key is the customer's key.</p>
 
 <h3>3.2 ER diagram</h3>
 <figure>
@@ -173,15 +177,16 @@
   <tr><td>services (8)</td><td>service_id SMALLSERIAL, code VARCHAR(30), name VARCHAR(50), needs_internet BOOLEAN</td><td>PK; UNIQUE code</td></tr>
   <tr><td>customer_services (23,685)</td><td>customer_id, service_id</td><td>Composite PK (customer_id, service_id); 2 FKs</td></tr>
   <tr><td>model_runs (3)</td><td>run_id SERIAL, algorithm, hyperparameters JSONB, feature_source, train_rows, test_rows, accuracy, precision_score, recall_score, f1_score, roc_auc NUMERIC(6,4), confusion_matrix JSONB, fetch_ms, train_ms, is_active, trained_at TIMESTAMPTZ</td><td>PK run_id</td></tr>
-  <tr><td>churn_predictions (21,129)</td><td>prediction_id BIGSERIAL, run_id, customer_id, churn_probability NUMERIC(5,4), predicted_churn BOOLEAN, risk_level VARCHAR(6), in_test_set BOOLEAN, predicted_at</td><td>PK; FKs to model_runs, customers; UNIQUE (run_id, customer_id); CHECK 0 ≤ probability ≤ 1; CHECK risk IN (LOW, MEDIUM, HIGH)</td></tr>
+  <tr><td>churn_predictions (21,129)</td><td>prediction_id BIGSERIAL, run_id, customer_id, churn_probability NUMERIC(5,4), predicted_churn BOOLEAN, risk_level VARCHAR(6), in_test_set BOOLEAN, predicted_at</td><td>PK; FKs to model_runs, customers; UNIQUE (run_id, customer_id); CHECK 0 ≤ probability ≤ 1; CHECK risk_level IN ('LOW', 'MEDIUM', 'HIGH')</td></tr>
   <tr><td>retention_actions (476)</td><td>action_id, run_id, customer_id, action VARCHAR(80), created_at</td><td>PK; 2 FKs; UNIQUE (run_id, customer_id)</td></tr>
   <tr><td>staging_telco_raw, benchmarks, customer_documents</td><td>Raw CSV text columns / experiment results / JSONB document per customer</td><td>Support tables (import and experiment)</td></tr>
 </table>
 <p><b>Data type choices.</b> Money uses <code>NUMERIC</code>, not floating point, so that values such as 29.85 are stored exactly. Yes/No values become <code>BOOLEAN</code>. <code>total_charges</code> is nullable because 11 brand-new customers (tenure 0) have not been billed yet; NULL is the honest value ("unknown / not yet"), not 0. Hyper-parameters and the confusion matrix are semi-structured, so they use <code>JSONB</code>.</p>
 
 <h3>3.4 Indexes</h3>
-<p>Every primary key and UNIQUE constraint automatically creates a B-tree index. Additional indexes were created for the foreign-key columns used in joins (<code>accounts.contract_type_id</code>, <code>payment_method_id</code>, <code>internet_type_id</code>, <code>customer_services.service_id</code>) and for the dashboard's main filter:</p>
-<pre>CREATE INDEX idx_pred_run_risk_prob ON churn_predictions (run_id, risk_level, churn_probability DESC);</pre>
+<p class="left">Every primary key and UNIQUE constraint automatically creates a B-tree index. Additional indexes were created for the foreign-key columns used in joins (<code>accounts.contract_type_id</code>, <code>payment_method_id</code>, <code>internet_type_id</code>, <code>customer_services.service_id</code>) and for the dashboard's main filter:</p>
+<pre>CREATE INDEX idx_pred_run_risk_prob
+    ON churn_predictions (run_id, risk_level, churn_probability DESC);</pre>
 <p>The column order matches the query "for the active run, HIGH risk, highest probability first". PostgreSQL can therefore read the first 50 rows directly from the index without sorting (measured in Section 4.6).</p>
 
 <h3>3.5 Views, procedures, functions and triggers</h3>
@@ -212,7 +217,8 @@
 <pre>CREATE VIEW v_customer_features AS
 SELECT c.customer_id, c.gender, c.senior_citizen, c.has_partner, c.has_dependents,
        a.tenure_months, ct.name AS contract_type, ct.length_months AS contract_months,
-       pm.name AS payment_method, pm.is_automatic AS auto_payment, it.name AS internet_type,
+       pm.name AS payment_method, pm.is_automatic AS auto_payment,
+       it.name AS internet_type,
        a.paperless_billing, a.monthly_charges, a.total_charges,
        COUNT(cs.service_id)                           AS num_services,
        COALESCE(BOOL_OR(s.code = 'TECH_SUPPORT'), FALSE) AS has_tech_support,
@@ -225,14 +231,15 @@ JOIN payment_methods pm        ON pm.payment_method_id = a.payment_method_id
 JOIN internet_service_types it ON it.internet_type_id = a.internet_type_id
 LEFT JOIN customer_services cs ON cs.customer_id = c.customer_id
 LEFT JOIN services s           ON s.service_id = cs.service_id
-GROUP BY c.customer_id, a.customer_id, ct.contract_type_id, pm.payment_method_id, it.internet_type_id;</pre>
+GROUP BY c.customer_id, a.customer_id, ct.contract_type_id,
+         pm.payment_method_id, it.internet_type_id;</pre>
 <p>The Python job runs <code>SELECT ... FROM v_customer_features ORDER BY customer_id</code> through psycopg and turns the rows into a pandas DataFrame (7,043 rows in about 130–170 ms including transfer). The LEFT JOIN keeps customers who have no services.</p>
 <h3>4.3 Preprocessing</h3>
 <ul>
   <li><b>Type cleaning:</b> NUMERIC values arrive as Python <code>Decimal</code> and are converted to float; BOOLEAN to 0/1.</li>
   <li><b>Missing values:</b> the 11 NULL <code>total_charges</code> (customers with tenure 0) are filled with 0, which is their real amount paid so far.</li>
   <li><b>Encoding:</b> categorical columns (gender, contract type, payment method, internet type) are one-hot encoded.</li>
-  <li><b>Normalization:</b> numeric columns (tenure, contract months, monthly and total charges, number of services) are standardized to mean 0 and standard deviation 1 (z-score) with <code>StandardScaler</code>. This matters for Logistic Regression and kNN, which are sensitive to scale.</li>
+  <li><b>Scaling:</b> numeric columns (tenure, contract months, monthly and total charges, number of services) are standardized to mean 0 and standard deviation 1 (z-score) with <code>StandardScaler</code>. This matters for Logistic Regression and kNN, which are sensitive to scale.</li>
   <li><b>Split:</b> stratified 80/20 train/test split (5,634 / 1,409 rows) with a fixed random seed (42), so both sets keep the 26.5% churn rate.</li>
   <li><b>Class imbalance:</b> <code>class_weight="balanced"</code> for Logistic Regression and Random Forest gives more weight to the smaller churn class.</li>
 </ul>
@@ -253,7 +260,7 @@ GROUP BY c.customer_id, a.customer_id, ct.contract_type_id, pm.payment_method_id
 <p><b>Interpretation.</b> kNN has the highest accuracy, but it misses almost half of the customers who leave (recall 52%). Logistic Regression and Random Forest catch about 77–79% of churners, at the cost of more false alarms. For a retention campaign, missing a leaving customer is usually more expensive than sending an unnecessary discount, so recall and F1 are more important than accuracy. Random Forest has the best F1 and ROC-AUC, so it was registered last and became the active model (trigger <code>trg_model_run_activate</code>). The most important features of the Random Forest were contract length (0.151), month-to-month contract (0.138), tenure (0.116), total charges (0.098), monthly charges (0.083), two-year contract (0.073), fiber-optic internet (0.065) and electronic-check payment (0.040). This agrees with the descriptive SQL view <code>v_churn_by_contract</code>: churn is 42.7% for month-to-month contracts, 11.3% for one-year and only 2.8% for two-year contracts.</p>
 
 <h3>4.5 Writing the results back and re-displaying them</h3>
-<p>For each algorithm the job calls <code>sp_register_model_run</code> and then <code>sp_save_prediction</code> for all 7,043 customers (psycopg's <code>executemany</code> in pipeline mode). In total 21,129 predictions were stored. The trigger set the risk levels of the active run to 1,548 HIGH, 1,709 MEDIUM and 3,786 LOW. Counting only the 1,409 test-set customers (unseen during training), 61.8% of the HIGH group really churned (191 of 309), against 36.7% of MEDIUM and 7.1% of LOW (53 of 746). This shows that the stored risk levels are meaningful. <code>sp_create_retention_campaign</code> then created 476 actions for HIGH-risk customers who are still active: 430 × "1-year contract discount + 3 months free Tech Support", 42 × "1-year contract discount + auto-payment bonus" and 4 × "20% discount for switching to a 1-year contract".</p>
+<p>For each algorithm the job calls <code>sp_register_model_run</code> and then <code>sp_save_prediction</code> for all 7,043 customers (psycopg's <code>executemany</code> in pipeline mode). In total 21,129 predictions were stored. The trigger set the risk levels of the active run to 1,548 HIGH, 1,709 MEDIUM and 3,786 LOW. Counting only the 1,409 test-set customers (unseen during training), 61.8% of the HIGH group really churned (191 of 309), against 36.7% of MEDIUM (130 of 354) and 7.1% of LOW (53 of 746). This shows that the stored risk levels are meaningful. <code>sp_create_retention_campaign</code> then created 476 actions for HIGH-risk customers who are still active: 430 × "1-year contract discount + 3 months free Tech Support", 42 × "1-year contract discount + auto-payment bonus" and 4 × "Offer 20% discount for switching to a 1-year contract".</p>
 <figure>
   <img src="../img/dashboard_top.png" alt="Dashboard">
   <figcaption>Figure 3. The dashboard re-displays the model outputs stored in PostgreSQL (metrics, risk levels, confusion matrix, model runs, retention actions)</figcaption>
@@ -261,7 +268,7 @@ GROUP BY c.customer_id, a.customer_id, ct.contract_type_id, pm.payment_method_id
 <p>The column <code>in_test_set</code> tells whether a prediction belongs to a customer that the model did not see during training. Only test-set rows were used for the metrics above.</p>
 
 <h3>4.6 Impact of the data structure (experiment)</h3>
-<p>The same 7,043 customer records were stored in three ways, and each was read 20 times (after one warm-up run). The server time comes from <code>EXPLAIN ANALYZE</code>; the end-to-end time also includes network transfer and building the pandas DataFrame.</p>
+<p>The same 7,043 customer records were stored in three ways, and each was read 20 times after one warm-up run; the table shows the average. The server time comes from <code>EXPLAIN ANALYZE</code>; the end-to-end time also includes network transfer and building the pandas DataFrame.</p>
 <table>
   <tr><th>Design</th><th>Server execution</th><th>Query + transfer + DataFrame</th><th>Storage size</th></tr>
   <tr><td>A) 3NF tables, view with JOIN + GROUP BY</td><td>59.53 ms</td><td>81.58 ms</td><td>4,216 KB (7 tables incl. indexes)</td></tr>
@@ -282,8 +289,8 @@ GROUP BY c.customer_id, a.customer_id, ct.contract_type_id, pm.payment_method_id
 <h3>5.1 Software and versions</h3>
 <table>
   <tr><th>Software</th><th>Version</th><th>Software</th><th>Version</th></tr>
-  <tr><td>Proxmox VE</td><td>9.2.21</td><td>Python</td><td>3.12.7</td></tr>
-  <tr><td>LXC container OS</td><td>Debian 12.12 (bookworm)</td><td>scikit-learn</td><td>1.5.2</td></tr>
+  <tr><td>Docker host OS</td><td>Debian 12.12 (bookworm)</td><td>Python</td><td>3.12.7</td></tr>
+  <tr><td>Base image (ml, web)</td><td><code>python:3.12.7-slim</code></td><td>scikit-learn</td><td>1.5.2</td></tr>
   <tr><td>Docker Engine</td><td>29.10.2</td><td>pandas / NumPy / SciPy</td><td>2.2.3 / 2.1.3 / 1.14.1</td></tr>
   <tr><td>Docker Compose</td><td>v5.8.1</td><td>psycopg (PostgreSQL driver)</td><td>3.2.3</td></tr>
   <tr><td>PostgreSQL</td><td>16.4 (image <code>postgres:16.4</code>)</td><td>Flask / gunicorn</td><td>3.0.3 / 23.0.0</td></tr>
@@ -307,37 +314,33 @@ GROUP BY c.customer_id, a.customer_id, ct.contract_type_id, pm.payment_method_id
 │   └── web/app.py            Flask dashboard + templates
 └── docs/                     report, diagrams, screenshots, Medium article</pre>
 <h3>5.3 Step-by-step installation</h3>
-<p><b>Step 1 – Create the server (Proxmox host shell).</b> A Debian 12 LXC container with nesting enabled (required for Docker inside LXC):</p>
-<pre>pct create 132 local:vztmpl/debian-12-standard_12.12-1_amd64.tar.zst \
-  --hostname dbms-project --cores 2 --memory 2048 --swap 1024 --rootfs local:16 \
-  --net0 name=eth0,bridge=vmbr0,ip=10.10.0.132/24,gw=10.10.0.1 --nameserver 1.1.1.1 \
-  --features nesting=1,keyctl=1 --unprivileged 1
-pct start 132</pre>
-<p><b>Step 2 – Install Docker (inside the container).</b> From Docker's official Debian repository [9]:</p>
+<p><b>Requirements.</b> Any machine that can run Docker: a Linux server, or Windows/macOS with Docker Desktop. About 2 GB of free RAM and 2 GB of disk are enough. Nothing else (no PostgreSQL, no Python) has to be installed on the machine itself.</p>
+<p><b>Step 1 – Install Docker.</b> On a Debian 12 server, from Docker's official repository [9]:</p>
 <pre>apt-get update && apt-get install -y ca-certificates curl git
 install -m 0755 -d /etc/apt/keyrings
 curl -fsSL https://download.docker.com/linux/debian/gpg -o /etc/apt/keyrings/docker.asc
 echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/docker.asc] \
-  https://download.docker.com/linux/debian bookworm stable" > /etc/apt/sources.list.d/docker.list
-apt-get update && apt-get install -y docker-ce docker-ce-cli containerd.io docker-compose-plugin</pre>
-<p>On any other machine (Windows, macOS, Linux) Docker Desktop can be used instead; steps 3–6 are the same.</p>
-<p><b>Step 3 – Get the project and start it.</b></p>
+  https://download.docker.com/linux/debian bookworm stable" \
+  > /etc/apt/sources.list.d/docker.list
+apt-get update
+apt-get install -y docker-ce docker-ce-cli containerd.io docker-compose-plugin</pre>
+<p>On any other machine (Windows, macOS, Linux) Docker Desktop can be used instead; the next steps are the same.</p>
+<p><b>Step 2 – Get the project and start it.</b></p>
 <pre>git clone {{github_url}}
 cd telco-churn-db-ml
-cp .env.example .env              # optional: change the password
-docker compose up -d --build      # builds images, creates DB, imports data, trains, starts web
-docker compose logs -f ml         # watch training output and benchmark results</pre>
+cp .env.example .env           # optional: change the password
+docker compose up -d --build   # build, create DB, import, train, start web
+docker compose logs -f ml      # watch training and benchmark output</pre>
 <p>On the first start PostgreSQL runs the files in <code>db/init</code> in alphabetical order: schema → procedures → triggers → views → data import. The <code>ml</code> service waits for the database health check (<code>pg_isready</code>), trains, writes back, runs the benchmark and exits with code 0.</p>
-<p><b>Step 4 – Open the dashboard.</b> Locally: <code>http://localhost:8080</code>. On the server, through an SSH tunnel:</p>
-<pre>ssh -L 8080:10.10.0.132:8080 root@&lt;proxmox-host&gt;      # then open http://localhost:8080</pre>
-<p><b>Step 5 – Query the database directly.</b></p>
+<p><b>Step 3 – Open the dashboard.</b> In a browser go to <code>http://localhost:8080</code> (or <code>http://&lt;server-address&gt;:8080</code> when Docker runs on a server). <code>docker compose ps</code> shows that <code>telco_db</code> is healthy and <code>telco_web</code> is up.</p>
+<p><b>Step 4 – Query the database directly.</b></p>
 <pre>docker exec -it telco_db psql -U telco -d telco
 SELECT * FROM v_churn_by_contract;
 SELECT run_id, algorithm, f1_score, is_active FROM model_runs;
 SELECT risk_level, COUNT(*) FROM v_latest_predictions GROUP BY risk_level;
 CALL sp_create_retention_campaign(3, 'MEDIUM', NULL);</pre>
 <p>Optional pgAdmin web interface: <code>docker compose --profile tools up -d pgadmin</code> (port 5050).</p>
-<p><b>Step 6 – Re-train or reset.</b> <code>docker compose run --rm ml</code> adds new model runs. <code>docker compose down -v</code> deletes the volume; the next <code>up</code> rebuilds everything from zero. This full reset was tested: the database, the 21,129 predictions and the 476 actions were recreated automatically.</p>
+<p><b>Step 5 – Re-train or reset.</b> <code>docker compose run --rm ml</code> adds new model runs. <code>docker compose down -v</code> deletes the volume; the next <code>up</code> rebuilds everything from zero. This full reset was tested: the database, the 21,129 predictions and the 476 actions were recreated automatically.</p>
 <h3>5.4 Configuration</h3>
 <table class="small">
   <tr><th>Setting</th><th>Default</th><th>Where</th></tr>
@@ -353,7 +356,7 @@ CALL sp_create_retention_campaign(3, 'MEDIUM', NULL);</pre>
 <section class="page-break">
 <h2>6. Conclusion and Evaluation</h2>
 <h3>6.1 Outcomes</h3>
-<p>The project built a working two-way integration between PostgreSQL and a machine learning model. The flat Kaggle file was turned into a 3NF schema with keys, constraints and indexes. The model reads its input with one SQL query and writes its metrics, its 21,129 predictions and its decisions back through stored procedures, while triggers enforce rules automatically. The best model (Random Forest) found 77% of the customers who left (F1 = 0.63, ROC-AUC = 0.85), and the database turned these predictions into 476 concrete retention actions. Both technical questions were answered: (1) yes, the database can be the single source of truth for input and output, and (2) the storage design changed the data preparation time (0.8 ms – 183 ms) but not the model quality.</p>
+<p>The project built a working two-way integration between PostgreSQL and a machine learning model. The flat CSV file was reorganized into a 3NF schema with keys, constraints and indexes. The model reads its input with one SQL query and writes its metrics, its 21,129 predictions and its decisions back through stored procedures, while triggers enforce rules automatically. The best model (Random Forest) found 77% of the customers who left (F1 = 0.63, ROC-AUC = 0.85), and the database turned these predictions into 476 concrete retention actions. Both technical questions were answered: (1) yes, the database can be the single source of truth for input and output, and (2) the storage design changed the data preparation time (0.8 ms – 183 ms) but not the model quality.</p>
 <h3>6.2 Strengths</h3>
 <ul>
   <li>Fully reproducible: one command (<code>docker compose up</code>) builds the database, imports the data, trains the models and starts the dashboard. Versions are pinned.</li>
@@ -369,7 +372,7 @@ CALL sp_create_retention_campaign(3, 'MEDIUM', NULL);</pre>
   <li>Hyper-parameters were chosen by hand; no cross-validation or grid search was done.</li>
   <li>Predictions for training customers are also stored (marked with <code>in_test_set = false</code>). They look better than real performance and must not be used for evaluation.</li>
   <li>Writing predictions with one <code>CALL</code> per row is slower than a bulk <code>COPY</code> would be for millions of rows.</li>
-  <li>The dashboard has no login; it is protected only because it is not published to the internet.</li>
+  <li>The dashboard has no login, so it must not be published to the internet as it is.</li>
 </ul>
 <h3>6.4 Suggestions for improvement</h3>
 <ul>
@@ -397,10 +400,9 @@ CALL sp_create_retention_campaign(3, 'MEDIUM', NULL);</pre>
 <p>[9] Docker Inc., "Install Docker Engine on Debian" and "Docker Compose," Docker Documentation. [Online]. Available: https://docs.docker.com/engine/install/debian/ and https://docs.docker.com/compose/</p>
 <p>[10] D. Merkel, "Docker: lightweight Linux containers for consistent development and deployment," <i>Linux Journal</i>, vol. 2014, no. 239, 2014.</p>
 <p>[11] D. Varrazzo, "Psycopg 3 documentation." [Online]. Available: https://www.psycopg.org/psycopg3/docs/</p>
-<p>[12] Proxmox Server Solutions GmbH, "Proxmox VE Administration Guide – Linux Container." [Online]. Available: https://pve.proxmox.com/pve-docs/</p>
-<p>[13] R. Elmasri and S. B. Navathe, <i>Fundamentals of Database Systems</i>, 7th ed. Boston, MA, USA: Pearson, 2016.</p>
-<p>[14] W. Verbeke, K. Dejaeger, D. Martens, J. Hur, and B. Baesens, "New insights into churn prediction in the telecommunication sector: A profit driven data mining approach," <i>European Journal of Operational Research</i>, vol. 218, no. 1, pp. 211–229, 2012.</p>
-<p>[15] F. F. Reichheld and W. E. Sasser, "Zero defections: Quality comes to services," <i>Harvard Business Review</i>, vol. 68, no. 5, pp. 105–111, 1990.</p>
+<p>[12] R. Elmasri and S. B. Navathe, <i>Fundamentals of Database Systems</i>, 7th ed. Boston, MA, USA: Pearson, 2016.</p>
+<p>[13] W. Verbeke, K. Dejaeger, D. Martens, J. Hur, and B. Baesens, "New insights into churn prediction in the telecommunication sector: A profit driven data mining approach," <i>European Journal of Operational Research</i>, vol. 218, no. 1, pp. 211–229, 2012.</p>
+<p>[14] F. F. Reichheld and W. E. Sasser, "Zero defections: Quality comes to services," <i>Harvard Business Review</i>, vol. 68, no. 5, pp. 105–111, 1990.</p>
 </section>
 
 </body>
