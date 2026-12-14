@@ -1,0 +1,62 @@
+# CMP307 Project - Database & Machine Learning Integration (Telco churn)
+#   docker compose up -d --build      -> db + ml job + dashboard
+#   docker compose --profile tools up -d pgadmin   -> optional pgAdmin
+name: telco-churn
+
+services:
+  db:
+    image: postgres:16.4
+    container_name: telco_db
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-telco}
+      POSTGRES_USER: ${POSTGRES_USER:-telco}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-telco_pass}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro   # schema, procedures, triggers, views, import
+      - ./data:/data:ro                            # the dataset CSV (import only)
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+
+  ml:
+    build: ./app
+    container_name: telco_ml
+    command: ["sh", "-c", "python -m ml.train && python -m ml.benchmark"]
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-telco}:${POSTGRES_PASSWORD:-telco_pass}@db:5432/${POSTGRES_DB:-telco}
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  web:
+    build: ./app
+    container_name: telco_web
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-telco}:${POSTGRES_PASSWORD:-telco_pass}@db:5432/${POSTGRES_DB:-telco}
+    ports:
+      - "${WEB_PORT:-8080}:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  pgadmin:
+    image: dpage/pgadmin4:8.12
+    profiles: ["tools"]
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@example.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "${PGADMIN_PORT:-5050}:80"
+    depends_on:
+      - db
+
+volumes:
+  pgdata:

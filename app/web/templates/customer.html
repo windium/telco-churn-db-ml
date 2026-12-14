@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Customer {{ cid }}{% endblock %}
+{% block content %}
+{% if not features %}
+  <div class="card">Customer <code>{{ cid or '?' }}</code> not found.</div>
+{% else %}
+<h2>Customer {{ cid }} <span class="muted">(row from <code>v_customer_features</code>)</span></h2>
+<div class="two">
+  <table>
+    {% for k, v in features.items() if k not in ('customer_id',) and not k.startswith('has_') %}
+    <tr><th>{{ k }}</th><td>{{ v if v is not none else 'NULL' }}</td></tr>
+    {% endfor %}
+  </table>
+  <table>
+    {% for k, v in features.items() if k.startswith('has_') %}
+    <tr><th>{{ k }}</th><td>{{ '✔' if v else '-' }}</td></tr>
+    {% endfor %}
+  </table>
+</div>
+
+<h2>Predictions saved for this customer <span class="muted">(<code>churn_predictions</code>)</span></h2>
+<table>
+  <tr><th>Run</th><th>Algorithm</th><th>Churn prob.</th><th>Predicted</th><th>Risk</th><th>In test set</th><th>Retention action</th></tr>
+  {% for h in history %}
+  <tr><td>{{ h.run_id }}{{ ' (active)' if h.is_active else '' }}</td><td>{{ h.algorithm }}</td><td>{{ h.churn_probability|pct }}</td>
+      <td>{{ 'churn' if h.predicted_churn else 'stay' }}</td><td><span class="tag {{ h.risk_level }}">{{ h.risk_level }}</span></td>
+      <td>{{ 'yes' if h.in_test_set else 'no' }}</td><td>{{ h.action or '-' }}</td></tr>
+  {% endfor %}
+</table>
+{% endif %}
+{% endblock %}

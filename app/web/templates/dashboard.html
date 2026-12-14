@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block content %}
+{% if not active %}
+  <div class="card">No model run in the database yet. Run the ML job: <code>docker compose run --rm ml</code></div>
+{% else %}
+<p class="muted">Active model: <b>{{ active.algorithm }}</b> (run {{ active.run_id }}, trained {{ active.trained_at.strftime('%Y-%m-%d %H:%M') }}) ·
+  features read from <code>{{ active.feature_source }}</code> in {{ '%.0f'|format(active.fetch_ms) }} ms</p>
+
+<div class="grid">
+  <div class="card kpi"><div class="label">Accuracy</div><div class="value">{{ active.accuracy|pct }}</div></div>
+  <div class="card kpi"><div class="label">Precision</div><div class="value">{{ active.precision_score|pct }}</div></div>
+  <div class="card kpi"><div class="label">Recall</div><div class="value">{{ active.recall_score|pct }}</div></div>
+  <div class="card kpi"><div class="label">F1-score</div><div class="value">{{ active.f1_score|pct }}</div></div>
+  <div class="card kpi"><div class="label">ROC-AUC</div><div class="value">{{ '%.3f'|format(active.roc_auc) }}</div></div>
+</div>
+
+<div class="two">
+  <div>
+    <h2>Customers by predicted risk <span class="muted">(trigger <code>trg_pred_set_risk</code>)</span></h2>
+    <table>
+      <tr><th>Risk</th><th>Customers</th><th></th><th>Actually churned (all)</th><th>Test set only</th></tr>
+      {% for r in risk %}
+      <tr><td><span class="tag {{ r.risk_level }}">{{ r.risk_level }}</span></td><td>{{ r.customers }}</td>
+          <td style="width:40%"><div class="bar" style="width:{{ 100 * r.customers / total }}%"></div></td>
+          <td>{{ r.churned }} ({{ '%.0f'|format(100 * r.churned / r.customers) }}%)</td>
+          <td>{{ r.test_churned }}/{{ r.test_customers }} ({{ '%.1f'|format(100 * r.test_churned / (r.test_customers or 1)) }}%)</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+  <div>
+    <h2>Confusion matrix <span class="muted">(test set, {{ active.test_rows }} customers)</span></h2>
+    {% set cm = active.confusion_matrix %}
+    <table>
+      <tr><th></th><th>Predicted: stays</th><th>Predicted: churns</th></tr>
+      <tr><th>Actual: stayed</th><td>TN = {{ cm.tn }}</td><td>FP = {{ cm.fp }}</td></tr>
+      <tr><th>Actual: churned</th><td>FN = {{ cm.fn }}</td><td>TP = {{ cm.tp }}</td></tr>
+    </table>
+    <h2>Most important features</h2>
+    <table>
+      {% for f in active.hyperparameters.top_features %}
+      <tr><td>{{ f.feature }}</td><td class="muted">{{ f.score }}</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+</div>
+
+<h2>All model runs <span class="muted">(<code>model_runs</code>, newest best run is active)</span></h2>
+<table>
+  <tr><th>Run</th><th>Algorithm</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1</th><th>ROC-AUC</th><th>Train time</th><th>Active</th></tr>
+  {% for r in runs %}
+  <tr><td>{{ r.run_id }}</td><td>{{ r.algorithm }}</td><td>{{ r.accuracy|pct }}</td><td>{{ r.precision_score|pct }}</td>
+      <td>{{ r.recall_score|pct }}</td><td>{{ r.f1_score|pct }}</td><td>{{ '%.3f'|format(r.roc_auc) }}</td>
+      <td>{{ '%.0f'|format(r.train_ms) }} ms</td><td>{{ '✔' if r.is_active else '' }}</td></tr>
+  {% endfor %}
+</table>
+
+<h2>Top 25 active customers at HIGH risk, with retention action <span class="muted">(<code>sp_create_retention_campaign</code>)</span></h2>
+<form method="post" action="{{ url_for('campaign') }}" style="margin-bottom:10px">
+  Re-run campaign for risk ≥
+  <select name="min_risk"><option>HIGH</option><option>MEDIUM</option></select>
+  <button type="submit">CALL procedure</button>
+</form>
+<table>
+  <tr><th>Customer</th><th>Churn prob.</th><th>Contract</th><th>Internet</th><th>Payment</th><th>Tenure</th><th>Monthly</th><th>Action</th></tr>
+  {% for c in at_risk %}
+  <tr><td><a href="{{ url_for('customer', id=c.customer_id) }}">{{ c.customer_id }}</a></td><td>{{ c.churn_probability|pct }}</td>
+      <td>{{ c.contract_type }}</td><td>{{ c.internet_type }}</td><td>{{ c.payment_method }}</td>
+      <td>{{ c.tenure_months }} mo</td><td>${{ c.monthly_charges }}</td><td>{{ c.retention_action or '-' }}</td></tr>
+  {% endfor %}
+</table>
+
+<div class="two">
+  <div>
+    <h2>Retention actions (active run)</h2>
+    <table>
+      <tr><th>Action</th><th>Customers</th></tr>
+      {% for a in actions %}<tr><td>{{ a.action }}</td><td>{{ a.customers }}</td></tr>{% endfor %}
+    </table>
+  </div>
+  <div>
+    <h2>Churn rate by contract <span class="muted">(<code>v_churn_by_contract</code>)</span></h2>
+    <table>
+      <tr><th>Contract</th><th>Customers</th><th>Churn rate</th><th>Avg monthly</th></tr>
+      {% for c in by_contract %}<tr><td>{{ c.contract_type }}</td><td>{{ c.customers }}</td><td>{{ c.churn_rate_pct }}%</td><td>${{ c.avg_monthly_charges }}</td></tr>{% endfor %}
+    </table>
+  </div>
+</div>
+
+{% if bench %}
+<h2>Data-structure experiment <span class="muted">(<code>benchmarks</code>)</span></h2>
+<table>
+  <tr><th>Measurement</th><th>Variant</th><th>Result</th></tr>
+  {% for b in bench %}<tr><td>{{ b.name }}</td><td>{{ b.variant }}</td><td>{{ b.value }} {{ b.unit }}</td></tr>{% endfor %}
+</table>
+{% endif %}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,112 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='1500' height='1000' viewBox='0 0 1500 1000'><rect width='100%' height='100%' fill='#fff'/><text x='20' y='30' font-family='Helvetica, Arial, sans-serif' font-size='18' font-weight='bold'>ER Diagram - Telco Churn Database (Chen notation)</text>
+<line x1='900' y1='450' x2='660' y2='450' stroke='#222' stroke-width='6'/><line x1='900' y1='450' x2='660' y2='450' stroke='#fff' stroke-width='2'/>
+<line x1='660' y1='450' x2='420' y2='450' stroke='#222' stroke-width='6'/><line x1='660' y1='450' x2='420' y2='450' stroke='#fff' stroke-width='2'/>
+<line x1='420' y1='450' x2='285' y2='310' stroke='#222' stroke-width='6'/><line x1='420' y1='450' x2='285' y2='310' stroke='#fff' stroke-width='2'/>
+<line x1='285' y1='310' x2='150' y2='170' stroke='#222' stroke-width='1.5'/>
+<line x1='420' y1='450' x2='430' y2='310' stroke='#222' stroke-width='6'/><line x1='420' y1='450' x2='430' y2='310' stroke='#fff' stroke-width='2'/>
+<line x1='430' y1='310' x2='430' y2='170' stroke='#222' stroke-width='1.5'/>
+<line x1='420' y1='450' x2='560' y2='310' stroke='#222' stroke-width='6'/><line x1='420' y1='450' x2='560' y2='310' stroke='#fff' stroke-width='2'/>
+<line x1='560' y1='310' x2='690' y2='170' stroke='#222' stroke-width='1.5'/>
+<line x1='900' y1='450' x2='1120' y2='450' stroke='#222' stroke-width='1.5'/>
+<line x1='1120' y1='450' x2='1340' y2='450' stroke='#222' stroke-width='1.5'/>
+<line x1='900' y1='450' x2='770' y2='650' stroke='#222' stroke-width='1.5'/>
+<line x1='770' y1='650' x2='900' y2='840' stroke='#222' stroke-width='6'/><line x1='770' y1='650' x2='900' y2='840' stroke='#fff' stroke-width='2'/>
+<line x1='900' y1='450' x2='1030' y2='650' stroke='#222' stroke-width='1.5'/>
+<line x1='1030' y1='650' x2='900' y2='840' stroke='#222' stroke-width='1.5'/>
+<line x1='300' y1='70' x2='150' y2='170' stroke='#222' stroke-width='1.5'/>
+<line x1='150' y1='70' x2='150' y2='170' stroke='#222' stroke-width='1.5'/>
+<line x1='60' y1='250' x2='150' y2='170' stroke='#222' stroke-width='1.5'/>
+<line x1='545' y1='70' x2='430' y2='170' stroke='#222' stroke-width='1.5'/>
+<line x1='420' y1='70' x2='430' y2='170' stroke='#222' stroke-width='1.5'/>
+<line x1='340' y1='250' x2='430' y2='170' stroke='#222' stroke-width='1.5'/>
+<line x1='705' y1='70' x2='690' y2='170' stroke='#222' stroke-width='1.5'/>
+<line x1='840' y1='120' x2='690' y2='170' stroke='#222' stroke-width='1.5'/>
+<line x1='110' y1='400' x2='420' y2='450' stroke='#222' stroke-width='1.5'/>
+<line x1='110' y1='452' x2='420' y2='450' stroke='#222' stroke-width='1.5'/>
+<line x1='110' y1='504' x2='420' y2='450' stroke='#222' stroke-width='1.5'/>
+<line x1='110' y1='556' x2='420' y2='450' stroke='#222' stroke-width='1.5'/>
+<line x1='110' y1='608' x2='420' y2='450' stroke='#222' stroke-width='1.5'/>
+<line x1='760' y1='330' x2='900' y2='450' stroke='#222' stroke-width='1.5'/>
+<line x1='840' y1='280' x2='900' y2='450' stroke='#222' stroke-width='1.5'/>
+<line x1='960' y1='265' x2='900' y2='450' stroke='#222' stroke-width='1.5'/>
+<line x1='1060' y1='300' x2='900' y2='450' stroke='#222' stroke-width='1.5'/>
+<line x1='1090' y1='365' x2='900' y2='450' stroke='#222' stroke-width='1.5'/>
+<line x1='1260' y1='330' x2='1340' y2='450' stroke='#222' stroke-width='1.5'/>
+<line x1='1420' y1='330' x2='1340' y2='450' stroke='#222' stroke-width='1.5'/>
+<line x1='1260' y1='570' x2='1340' y2='450' stroke='#222' stroke-width='1.5'/>
+<line x1='1420' y1='570' x2='1340' y2='450' stroke='#222' stroke-width='1.5'/>
+<line x1='560' y1='580' x2='770' y2='650' stroke='#222' stroke-width='1.5'/>
+<line x1='560' y1='630' x2='770' y2='650' stroke='#222' stroke-width='1.5'/>
+<line x1='560' y1='680' x2='770' y2='650' stroke='#222' stroke-width='1.5'/>
+<line x1='560' y1='730' x2='770' y2='650' stroke='#222' stroke-width='1.5'/>
+<line x1='560' y1='780' x2='770' y2='650' stroke='#222' stroke-width='1.5'/>
+<line x1='1210' y1='620' x2='1030' y2='650' stroke='#222' stroke-width='1.5'/>
+<line x1='1210' y1='675' x2='1030' y2='650' stroke='#222' stroke-width='1.5'/>
+<line x1='700' y1='930' x2='900' y2='840' stroke='#222' stroke-width='1.5'/>
+<line x1='830' y1='960' x2='900' y2='840' stroke='#222' stroke-width='1.5'/>
+<line x1='980' y1='960' x2='900' y2='840' stroke='#222' stroke-width='1.5'/>
+<line x1='1120' y1='925' x2='900' y2='840' stroke='#222' stroke-width='1.5'/>
+<line x1='1150' y1='850' x2='900' y2='840' stroke='#222' stroke-width='1.5'/>
+<ellipse cx='300' cy='70' rx='72' ry='19' fill='#fff' stroke='#444' stroke-width='1.3'/><text x='300' y='74' font-family='Helvetica, Arial, sans-serif' font-size='11.5' text-anchor='middle' text-decoration='underline'>contract_type_id</text>
+<ellipse cx='150' cy='70' rx='45' ry='19' fill='#fff' stroke='#444' stroke-width='1.3'/><text x='150' y='74' font-family='Helvetica, Arial, sans-serif' font-size='11.5' text-anchor='middle'>name</text>
+<ellipse cx='60' cy='250' rx='62' ry='19' fill='#fff' stroke='#444' stroke-width='1.3'/><text x='60' y='254' font-family='Helvetica, Arial, sans-serif' font-size='11.5' text-anchor='middle'>length_months</text>
+<ellipse cx='545' cy='70' rx='78' ry='19' fill='#fff' stroke='#444' stroke-width='1.3'/><text x='545' y='74' font-family='Helvetica, Arial, sans-serif' font-size='11.5' text-anchor='middle' text-decoration='underline'>payment_method_id</text>
+<ellipse cx='420' cy='70' rx='45' ry='19' fill='#fff' stroke='#444' stroke-width='1.3'/><text x='420' y='74' font-family='Helvetica, Arial, sans-serif' font-size='11.5' text-anchor='middle'>name</text>
+<ellipse cx='340' cy='250' rx='58' ry='19' fill='#fff' stroke='#444' stroke-width='1.3'/><text x='340' y='254' font-family='Helvetica, Arial, sans-serif' font-size='11.5' text-anchor='middle'>is_automatic</text>
+<ellipse cx='705' cy='70' rx='70' ry='19' fill='#fff' stroke='#444' stroke-width='1.3'/><text x='705' y='74' font-family='Helvetica, Arial, sans-serif' font-size='11.5' text-anchor='middle' text-decoration='underline'>internet_type_id</text>
+<ellipse cx='840' cy='120' rx='45' ry='19' fill='#fff' stroke='#444' stroke-width='1.3'/><text x='840' y='124' font-family='Helvetica, Arial, sans-serif' font-size='11.5' text-anchor='middle'>name</text>
+<ellipse cx='110' cy='400' rx='72' ry='19' fill='#fff' stroke='#444' stroke-width='1.3'/><text x='110' y='404' font-family='Helvetica, Arial, sans-serif' font-size='11.5' text-anchor='middle'>tenure_months</text>
+<ellipse cx='110' cy='452' rx='72' ry='19' fill='#fff' stroke='#444' stroke-width='1.3'/><text x='110' y='456' font-family='Helvetica, Arial, sans-serif' font-size='11.5' text-anchor='middle'>paperless_billing</text>
+<ellipse cx='110' cy='504' rx='72' ry='19' fill='#fff' stroke='#444' stroke-width='1.3'/><text x='110' y='508' font-family='Helvetica, Arial, sans-serif' font-size='11.5' text-anchor='middle'>monthly_charges</text>
+<ellipse cx='110' cy='556' rx='72' ry='19' fill='#fff' stroke='#444' stroke-width='1.3'/><text x='110' y='560' font-family='Helvetica, Arial, sans-serif' font-size='11.5' text-anchor='middle'>total_charges</text>
+<ellipse cx='110' cy='608' rx='72' ry='19' fill='#fff' stroke='#444' stroke-width='1.3'/><text x='110' y='612' font-family='Helvetica, Arial, sans-serif' font-size='11.5' text-anchor='middle'>churned (label)</text>
+<ellipse cx='760' cy='330' rx='66' ry='19' fill='#fff' stroke='#444' stroke-width='1.3'/><text x='760' y='334' font-family='Helvetica, Arial, sans-serif' font-size='11.5' text-anchor='middle' text-decoration='underline'>customer_id</text>
+<ellipse cx='840' cy='280' rx='66' ry='19' fill='#fff' stroke='#444' stroke-width='1.3'/><text x='840' y='284' font-family='Helvetica, Arial, sans-serif' font-size='11.5' text-anchor='middle'>gender</text>
+<ellipse cx='960' cy='265' rx='66' ry='19' fill='#fff' stroke='#444' stroke-width='1.3'/><text x='960' y='269' font-family='Helvetica, Arial, sans-serif' font-size='11.5' text-anchor='middle'>senior_citizen</text>
+<ellipse cx='1060' cy='300' rx='66' ry='19' fill='#fff' stroke='#444' stroke-width='1.3'/><text x='1060' y='304' font-family='Helvetica, Arial, sans-serif' font-size='11.5' text-anchor='middle'>has_partner</text>
+<ellipse cx='1090' cy='365' rx='66' ry='19' fill='#fff' stroke='#444' stroke-width='1.3'/><text x='1090' y='369' font-family='Helvetica, Arial, sans-serif' font-size='11.5' text-anchor='middle'>has_dependents</text>
+<ellipse cx='1260' cy='330' rx='60' ry='19' fill='#fff' stroke='#444' stroke-width='1.3'/><text x='1260' y='334' font-family='Helvetica, Arial, sans-serif' font-size='11.5' text-anchor='middle' text-decoration='underline'>service_id</text>
+<ellipse cx='1420' cy='330' rx='60' ry='19' fill='#fff' stroke='#444' stroke-width='1.3'/><text x='1420' y='334' font-family='Helvetica, Arial, sans-serif' font-size='11.5' text-anchor='middle'>code</text>
+<ellipse cx='1260' cy='570' rx='60' ry='19' fill='#fff' stroke='#444' stroke-width='1.3'/><text x='1260' y='574' font-family='Helvetica, Arial, sans-serif' font-size='11.5' text-anchor='middle'>name</text>
+<ellipse cx='1420' cy='570' rx='60' ry='19' fill='#fff' stroke='#444' stroke-width='1.3'/><text x='1420' y='574' font-family='Helvetica, Arial, sans-serif' font-size='11.5' text-anchor='middle'>needs_internet</text>
+<ellipse cx='560' cy='580' rx='70' ry='19' fill='#fff' stroke='#444' stroke-width='1.3'/><text x='560' y='584' font-family='Helvetica, Arial, sans-serif' font-size='11.5' text-anchor='middle'>churn_probability</text>
+<ellipse cx='560' cy='630' rx='70' ry='19' fill='#fff' stroke='#444' stroke-width='1.3'/><text x='560' y='634' font-family='Helvetica, Arial, sans-serif' font-size='11.5' text-anchor='middle'>predicted_churn</text>
+<ellipse cx='560' cy='680' rx='70' ry='19' fill='#fff' stroke='#444' stroke-width='1.3' stroke-dasharray='5,4'/><text x='560' y='684' font-family='Helvetica, Arial, sans-serif' font-size='11.5' text-anchor='middle'>risk_level</text>
+<ellipse cx='560' cy='730' rx='70' ry='19' fill='#fff' stroke='#444' stroke-width='1.3'/><text x='560' y='734' font-family='Helvetica, Arial, sans-serif' font-size='11.5' text-anchor='middle'>in_test_set</text>
+<ellipse cx='560' cy='780' rx='70' ry='19' fill='#fff' stroke='#444' stroke-width='1.3'/><text x='560' y='784' font-family='Helvetica, Arial, sans-serif' font-size='11.5' text-anchor='middle'>predicted_at</text>
+<ellipse cx='1210' cy='620' rx='55' ry='19' fill='#fff' stroke='#444' stroke-width='1.3'/><text x='1210' y='624' font-family='Helvetica, Arial, sans-serif' font-size='11.5' text-anchor='middle'>action</text>
+<ellipse cx='1210' cy='675' rx='55' ry='19' fill='#fff' stroke='#444' stroke-width='1.3'/><text x='1210' y='679' font-family='Helvetica, Arial, sans-serif' font-size='11.5' text-anchor='middle'>created_at</text>
+<ellipse cx='700' cy='930' rx='66' ry='19' fill='#fff' stroke='#444' stroke-width='1.3'/><text x='700' y='934' font-family='Helvetica, Arial, sans-serif' font-size='11.5' text-anchor='middle' text-decoration='underline'>run_id</text>
+<ellipse cx='830' cy='960' rx='66' ry='19' fill='#fff' stroke='#444' stroke-width='1.3'/><text x='830' y='964' font-family='Helvetica, Arial, sans-serif' font-size='11.5' text-anchor='middle'>algorithm</text>
+<ellipse cx='980' cy='960' rx='66' ry='19' fill='#fff' stroke='#444' stroke-width='1.3'/><text x='980' y='964' font-family='Helvetica, Arial, sans-serif' font-size='11.5' text-anchor='middle'>f1_score ...</text>
+<ellipse cx='1120' cy='925' rx='66' ry='19' fill='#fff' stroke='#444' stroke-width='1.3'/><text x='1120' y='929' font-family='Helvetica, Arial, sans-serif' font-size='11.5' text-anchor='middle'>hyperparameters</text>
+<ellipse cx='1150' cy='850' rx='66' ry='19' fill='#fff' stroke='#444' stroke-width='1.3'/><text x='1150' y='854' font-family='Helvetica, Arial, sans-serif' font-size='11.5' text-anchor='middle'>is_active</text>
+<rect x='70.0' y='145.0' width='160' height='50' fill='#eaf1fb' stroke='#1f3b73' stroke-width='2'/><text x='150' y='175' font-family='Helvetica, Arial, sans-serif' font-size='14' font-weight='bold' text-anchor='middle'>CONTRACT_TYPE</text>
+<rect x='345.0' y='145.0' width='170' height='50' fill='#eaf1fb' stroke='#1f3b73' stroke-width='2'/><text x='430' y='175' font-family='Helvetica, Arial, sans-serif' font-size='14' font-weight='bold' text-anchor='middle'>PAYMENT_METHOD</text>
+<rect x='610.0' y='145.0' width='160' height='50' fill='#eaf1fb' stroke='#1f3b73' stroke-width='2'/><text x='690' y='175' font-family='Helvetica, Arial, sans-serif' font-size='14' font-weight='bold' text-anchor='middle'>INTERNET_TYPE</text>
+<rect x='345.0' y='425.0' width='150' height='50' fill='#eaf1fb' stroke='#1f3b73' stroke-width='2'/><rect x='350.0' y='430.0' width='140' height='40' fill='none' stroke='#1f3b73' stroke-width='1.5'/><text x='420' y='455' font-family='Helvetica, Arial, sans-serif' font-size='14' font-weight='bold' text-anchor='middle'>ACCOUNT</text>
+<rect x='825.0' y='425.0' width='150' height='50' fill='#eaf1fb' stroke='#1f3b73' stroke-width='2'/><text x='900' y='455' font-family='Helvetica, Arial, sans-serif' font-size='14' font-weight='bold' text-anchor='middle'>CUSTOMER</text>
+<rect x='1265.0' y='425.0' width='150' height='50' fill='#eaf1fb' stroke='#1f3b73' stroke-width='2'/><text x='1340' y='455' font-family='Helvetica, Arial, sans-serif' font-size='14' font-weight='bold' text-anchor='middle'>SERVICE</text>
+<rect x='825.0' y='815.0' width='150' height='50' fill='#eaf1fb' stroke='#1f3b73' stroke-width='2'/><text x='900' y='845' font-family='Helvetica, Arial, sans-serif' font-size='14' font-weight='bold' text-anchor='middle'>MODEL_RUN</text>
+<polygon points='660,418.0 725.0,450 660,482.0 595.0,450' fill='#fff4e5' stroke='#9a4b00' stroke-width='2'/><polygon points='660,425.0 713.0,450 660,475.0 607.0,450' fill='none' stroke='#9a4b00' stroke-width='1.5'/><text x='660' y='454' font-family='Helvetica, Arial, sans-serif' font-size='12' font-weight='bold' text-anchor='middle'>HAS</text>
+<polygon points='285,278.0 340.0,310 285,342.0 230.0,310' fill='#fff4e5' stroke='#9a4b00' stroke-width='2'/><text x='285' y='314' font-family='Helvetica, Arial, sans-serif' font-size='12' font-weight='bold' text-anchor='middle'>UNDER</text>
+<polygon points='430,278.0 490.0,310 430,342.0 370.0,310' fill='#fff4e5' stroke='#9a4b00' stroke-width='2'/><text x='430' y='314' font-family='Helvetica, Arial, sans-serif' font-size='12' font-weight='bold' text-anchor='middle'>PAYS_WITH</text>
+<polygon points='560,278.0 610.0,310 560,342.0 510.0,310' fill='#fff4e5' stroke='#9a4b00' stroke-width='2'/><text x='560' y='314' font-family='Helvetica, Arial, sans-serif' font-size='12' font-weight='bold' text-anchor='middle'>USES</text>
+<polygon points='1120,418.0 1190.0,450 1120,482.0 1050.0,450' fill='#fff4e5' stroke='#9a4b00' stroke-width='2'/><text x='1120' y='454' font-family='Helvetica, Arial, sans-serif' font-size='12' font-weight='bold' text-anchor='middle'>SUBSCRIBES</text>
+<polygon points='770,618.0 835.0,650 770,682.0 705.0,650' fill='#fff4e5' stroke='#9a4b00' stroke-width='2'/><text x='770' y='654' font-family='Helvetica, Arial, sans-serif' font-size='12' font-weight='bold' text-anchor='middle'>PREDICTS</text>
+<polygon points='1030,618.0 1090.0,650 1030,682.0 970.0,650' fill='#fff4e5' stroke='#9a4b00' stroke-width='2'/><text x='1030' y='654' font-family='Helvetica, Arial, sans-serif' font-size='12' font-weight='bold' text-anchor='middle'>TARGETS</text>
+<text x='780' y='440' font-family='Helvetica, Arial, sans-serif' font-size='15' font-weight='bold' fill='#b42318' text-anchor='middle'>1</text>
+<text x='540' y='440' font-family='Helvetica, Arial, sans-serif' font-size='15' font-weight='bold' fill='#b42318' text-anchor='middle'>1</text>
+<text x='360' y='385' font-family='Helvetica, Arial, sans-serif' font-size='15' font-weight='bold' fill='#b42318' text-anchor='middle'>N</text>
+<text x='215' y='245' font-family='Helvetica, Arial, sans-serif' font-size='15' font-weight='bold' fill='#b42318' text-anchor='middle'>1</text>
+<text x='445' y='395' font-family='Helvetica, Arial, sans-serif' font-size='15' font-weight='bold' fill='#b42318' text-anchor='middle'>N</text>
+<text x='445' y='225' font-family='Helvetica, Arial, sans-serif' font-size='15' font-weight='bold' fill='#b42318' text-anchor='middle'>1</text>
+<text x='500' y='380' font-family='Helvetica, Arial, sans-serif' font-size='15' font-weight='bold' fill='#b42318' text-anchor='middle'>N</text>
+<text x='630' y='230' font-family='Helvetica, Arial, sans-serif' font-size='15' font-weight='bold' fill='#b42318' text-anchor='middle'>1</text>
+<text x='1010' y='440' font-family='Helvetica, Arial, sans-serif' font-size='15' font-weight='bold' fill='#b42318' text-anchor='middle'>M</text>
+<text x='1240' y='440' font-family='Helvetica, Arial, sans-serif' font-size='15' font-weight='bold' fill='#b42318' text-anchor='middle'>N</text>
+<text x='820' y='535' font-family='Helvetica, Arial, sans-serif' font-size='15' font-weight='bold' fill='#b42318' text-anchor='middle'>M</text>
+<text x='835' y='755' font-family='Helvetica, Arial, sans-serif' font-size='15' font-weight='bold' fill='#b42318' text-anchor='middle'>N</text>
+<text x='980' y='535' font-family='Helvetica, Arial, sans-serif' font-size='15' font-weight='bold' fill='#b42318' text-anchor='middle'>M</text>
+<text x='975' y='755' font-family='Helvetica, Arial, sans-serif' font-size='15' font-weight='bold' fill='#b42318' text-anchor='middle'>N</text>
+<g font-family='Helvetica, Arial, sans-serif' font-size='12'><rect x='20' y='795' width='330' height='190' fill='#fafafa' stroke='#ccc'/><text x='32' y='817' font-weight='bold'>Legend (Chen notation)</text><rect x='32' y='829' width='40' height='18' fill='#eaf1fb' stroke='#1f3b73'/><text x='82' y='843'>entity</text><rect x='170' y='829' width='40' height='18' fill='#eaf1fb' stroke='#1f3b73'/><rect x='173' y='832' width='34' height='12' fill='none' stroke='#1f3b73'/><text x='218' y='843'>weak entity</text><polygon points='52,857 72,869 52,881 32,869' fill='#fff4e5' stroke='#9a4b00'/><text x='82' y='873'>relationship</text><polygon points='190,857 210,869 190,881 170,869' fill='#fff4e5' stroke='#9a4b00'/><polygon points='190,861 204,869 190,877 176,869' fill='none' stroke='#9a4b00'/><text x='218' y='873'>identifying rel.</text><ellipse cx='52' cy='899' rx='20' ry='9' fill='#fff' stroke='#444'/><text x='82' y='903' text-decoration='underline'>key</text><text x='112' y='903'>attribute</text><ellipse cx='190' cy='899' rx='20' ry='9' fill='#fff' stroke='#444' stroke-dasharray='4,3'/><text x='218' y='903'>derived attribute</text><line x1='32' y1='925' x2='72' y2='925' stroke='#222' stroke-width='1.5'/><text x='82' y='929'>partial participation</text><line x1='32' y1='947' x2='72' y2='947' stroke='#222' stroke-width='6'/><line x1='32' y1='947' x2='72' y2='947' stroke='#fff' stroke-width='2'/><text x='82' y='951'>total participation</text><text x='32' y='973' fill='#b42318' font-weight='bold'>1, N, M</text><text x='90' y='973'>cardinality</text></g></svg>
